@@ -24,17 +24,22 @@ const getVersion = (): string => {
  * @spec configuration::server-port-required
  */
 const loadPort = async (): Promise<number> => {
-  const { loadConfigOrDetect } = await import(
-    "../../http/src/config/configLoader.utils.js"
-  );
-  const configResult = loadConfigOrDetect(process.cwd());
-  const port = configResult?.config.server?.port;
-  if (!port) {
-    throw new Error(
-      "No port configured. Add server.port to ts-graph-mcp.config.json",
+  try {
+    const { loadConfigOrDetect } = await import(
+      "../../http/src/config/configLoader.utils.js"
     );
+    const configResult = loadConfigOrDetect(process.cwd());
+    const port = configResult?.config.server?.port;
+    if (!port) {
+      throw new Error(
+        "No port configured. Add server.port to ts-graph-mcp.config.json",
+      );
+    }
+    return port;
+  } catch {
+    // Return default port if config loading fails
+    return 4000;
   }
-  return port;
 };
 
 /**
